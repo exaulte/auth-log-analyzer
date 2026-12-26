@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSH Auth Log Security Analyzer</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">▣</span>
+      <div>
+        <h1>Auth Log Analyzer</h1>
+        <p>SSH brute-force, spraying, and compromise detection</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="theme-toggle" class="btn ghost">Light mode</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel ingest">
+      <div class="panel-head">
+        <h2>Ingest logs</h2>
+        <p>Upload <code>auth.log</code>, paste raw sshd lines, or load a built-in attack sample.</p>
+      </div>
+
+      <div class="sample-row">
+        <button type="button" class="btn primary" data-sample="brute-force">
+          Load Sample Attack Log
+        </button>
+        <button type="button" class="btn secondary" data-sample="stuffing">
+          Load credential-stuffing sample
+        </button>
+      </div>
+
+      <form id="upload-form" class="upload-grid">
+        <label class="file-drop">
+          <input type="file" id="logfile" name="logfile" accept=".log,.txt,text/plain" />
+          <span>Drop a log file or click to browse</span>
+        </label>
+        <label class="paste-box">
+          <span>Or paste log text</span>
+          <textarea id="log-text" rows="7" placeholder="Mar 15 02:14:33 web01 sshd[1842]: Failed password for root from 203.0.113.45 port 54321 ssh2"></textarea>
+        </label>
+        <button type="submit" class="btn primary">Analyze logs</button>
+      </form>
+      <p id="status" class="status" role="status"></p>
+    </section>
+
+    <section class="kpis" id="kpis" hidden>
+      <article class="kpi">
+        <span>Total events</span>
+        <strong id="kpi-events">0</strong>
+      </article>
+      <article class="kpi">
+        <span>Failed logins</span>
+        <strong id="kpi-failed">0</strong>
+      </article>
+      <article class="kpi">
+        <span>Unique attacking IPs</span>
+        <strong id="kpi-ips">0</strong>
+      </article>
+      <article class="kpi warn">
+        <span>Critical / High alerts</span>
+        <strong id="kpi-alerts">0</strong>
+        <em id="kpi-alert-total">0 total alerts</em>
+      </article>
+    </section>
+
+    <section class="panel" id="results" hidden>
+      <div class="panel-head split">
+        <div>
+          <h2>Alerts</h2>
+          <p id="run-meta">No analysis yet.</p>
+        </div>
+        <div class="export-row">
+          <a id="export-json" class="btn ghost" href="#">Export JSON</a>
+          <a id="export-csv" class="btn ghost" href="#">Export CSV</a>
+        </div>
+      </div>
+
+      <div class="filters">
+        <label>
+          Severity
+          <select id="severity-filter">
+            <option value="">All</option>
+            <option value="CRITICAL">Critical</option>
+            <option value="HIGH">High</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="LOW">Low</option>
+          </select>
+        </label>
+        <label class="grow">
+          Search
+          <input type="search" id="alert-search" placeholder="Filter by IP, user, or rule text" />
+        </label>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Severity</th>
+              <th>Rule</th>
+              <th>Source</th>
+              <th>Explanation</th>
+            </tr>
+          </thead>
+          <tbody id="alerts-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="split-panels" id="breakdown" hidden>
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Top attacking IPs</h2>
+          <p>Failed SSH authentications grouped by source address.</p>
+        </div>
+        <ol id="top-ips" class="ip-list"></ol>
+      </article>
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Recent parsed events</h2>
+          <p>Normalized sshd records stored in SQLite.</p>
+        </div>
+        <div class="table-wrap compact">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Type</th>
+                <th>User</th>
+                <th>IP</th>
+              </tr>
+            </thead>
+            <tbody id="events-body"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Python · Flask · SQLite · Detection rules run locally on uploaded logs
+  </footer>
+
+  <script>
+    window.INITIAL_RUN_ID = {{ latest_run_id | tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
