@@ -72,6 +72,12 @@ CREATE INDEX IF NOT EXISTS idx_alerts_severity ON alerts(severity);
 
 
 def default_db_path() -> str:
+    override = os.environ.get("AUTH_LOG_DB_PATH")
+    if override:
+        return override
+    # Vercel mounts the app at a read-only /var/task, so SQLite must live in /tmp.
+    if os.environ.get("VERCEL"):
+        return "/tmp/auth_analyzer.db"
     data_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
     os.makedirs(data_dir, exist_ok=True)
     return os.path.join(data_dir, "analyzer.db")
