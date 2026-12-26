@@ -45,7 +45,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Open [http://127.0.0.1:5000](http://127.0.0.1:5000). Click **Load Sample Attack Log** to populate the dashboard in a few seconds.
+Open `http://127.0.0.1:5000` in your browser once the server is running. Click **Load Sample Attack Log** to populate the dashboard in a few seconds.
 
 Run the tests:
 
