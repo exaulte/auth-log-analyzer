@@ -1,5 +1,9 @@
 # SSH & Auth Log Security Analyzer
 
+**Live Demo:** [https://auth-log-analyzer-alpha.vercel.app](https://auth-log-analyzer-alpha.vercel.app)
+
+The hosted Vercel demo uses ephemeral `/tmp` storage for instant sample-log testing.
+
 A small security-operations tool that parses Linux `auth.log` / `sshd` output, stores normalized events in SQLite, and flags brute-force, password-spraying, privileged-account targeting, and "success after brute force" compromise patterns.
 
 Built with **Python 3, Flask, SQLite, HTML, CSS, and vanilla JavaScript** so the whole stack is easy to walk through in an interview.

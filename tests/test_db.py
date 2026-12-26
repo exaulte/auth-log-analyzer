@@ -1,4 +1,7 @@
+import os
+
 from analyzer.db import (
+    default_db_path,
     export_alerts_csv,
     export_alerts_json,
     get_alerts,
@@ -9,6 +12,30 @@ from analyzer.db import (
 )
 from analyzer.detector import detect_threats
 from analyzer.parser import parse_log_text
+
+
+def test_default_db_path_prefers_env_override(monkeypatch):
+    monkeypatch.setenv("AUTH_LOG_DB_PATH", "/custom/override.db")
+    monkeypatch.setenv("VERCEL", "1")
+    assert default_db_path() == "/custom/override.db"
+
+
+def test_default_db_path_uses_tmp_on_vercel(monkeypatch):
+    monkeypatch.delenv("AUTH_LOG_DB_PATH", raising=False)
+    monkeypatch.setenv("VERCEL", "1")
+    assert default_db_path() == "/tmp/auth_analyzer.db"
+
+
+def test_default_db_path_uses_local_data_dir(monkeypatch):
+    monkeypatch.delenv("AUTH_LOG_DB_PATH", raising=False)
+    monkeypatch.delenv("VERCEL", raising=False)
+    path = default_db_path()
+    expected = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "data",
+        "analyzer.db",
+    )
+    assert path == expected
 
 
 SAMPLE = """
