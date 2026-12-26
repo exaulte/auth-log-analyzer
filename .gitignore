@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Tests
+.pytest_cache/
+.coverage
+htmlcov/
+
+# SQLite databases created at runtime
+*.db
+*.db-journal
+data/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
