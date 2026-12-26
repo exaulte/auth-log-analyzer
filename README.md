@@ -2,11 +2,9 @@
 
 **Live Demo:** [https://auth-log-analyzer-alpha.vercel.app](https://auth-log-analyzer-alpha.vercel.app)
 
-The hosted Vercel demo uses ephemeral `/tmp` storage for instant sample-log testing.
-
 A small security-operations tool that parses Linux `auth.log` / `sshd` output, stores normalized events in SQLite, and flags brute-force, password-spraying, privileged-account targeting, and "success after brute force" compromise patterns.
 
-Built with **Python 3, Flask, SQLite, HTML, CSS, and vanilla JavaScript** so the whole stack is easy to walk through in an interview.
+Built with **Python 3, Flask, SQLite, HTML, CSS, and vanilla JavaScript**.
 
 ## What it does
 
@@ -26,7 +24,7 @@ analyzer/db.py           SQLite schema, queries, JSON/CSV export
 analyzer/pipeline.py     parse → detect → save, shared by CLI and web
 analyzer/config.py       default thresholds
 templates/ + static/     dashboard UI
-sample_logs/             recruiter-ready attack logs
+sample_logs/             sample attack logs
 tests/                   pytest coverage for parser, rules, DB, Flask, CLI
 ```
 
@@ -97,9 +95,3 @@ The failure count is higher than the raw `Failed password` lines because the sam
 | `GET` | `/api/runs/<id>/alerts?severity=CRITICAL&q=root` | Filter alerts |
 | `GET` | `/api/runs/<id>/export.json` | Download alerts as JSON |
 | `GET` | `/api/runs/<id>/export.csv` | Download alerts as CSV |
-
-## Notes for reviewers
-
-- SQL is parameterized; sample-log loading is whitelist-based.
-- The UI writes alert text with `textContent`, not `innerHTML`.
-- Thresholds live in one config dictionary so they can be changed without rewriting the rules.
